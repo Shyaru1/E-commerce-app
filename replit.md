@@ -1,6 +1,6 @@
 # Overview
 
-This is a Flask-based e-commerce web application that provides a complete online shopping experience. The system features user authentication, product catalog management, shopping cart functionality, order processing, and administrative tools. Users can browse products by category, add items to their cart, and complete mock checkout processes, while administrators can manage the product inventory and view order details.
+This is a Flask-based e-commerce web application that provides a complete online shopping experience. The system features user authentication, product catalog management, shopping cart functionality, order processing, administrative tools, and an intelligent FAQ chatbot for customer support. Users can browse products by category, add items to their cart, complete mock checkout processes, and get instant help through the chatbot, while administrators can manage the product inventory and view order details.
 
 # User Preferences
 
@@ -42,6 +42,7 @@ Preferred communication style: Simple, everyday language.
 - **Modular Design**: Separated concerns with dedicated files for models, forms, routes, and utilities
 - **Template Inheritance**: Base template with consistent navigation and layout
 - **Admin Interface**: Dedicated admin templates and routes for product/order management
+- **Chatbot Integration**: FAQ chatbot with floating widget and dedicated chat page for customer support
 
 # External Dependencies
 
@@ -71,3 +72,9 @@ Preferred communication style: Simple, everyday language.
 - **SESSION_SECRET**: Environment variable for Flask session security
 - **DATABASE_URL**: Database connection string from environment
 - **File Upload Settings**: Configurable upload directory and size limits
+
+## Recent Changes (August 2025)
+- **Added FAQ Chatbot**: Implemented intelligent chatbot for customer support with predefined responses for common questions about shipping, returns, payments, and account management
+- **Floating Chat Widget**: Added floating chatbot widget on all pages for easy access to customer support
+- **API Endpoints**: Created REST API endpoints for chat functionality (`/api/chat`)
+- **Enhanced Navigation**: Added "Help & FAQ" link in the main navigation menu

@@ -1,5 +1,5 @@
 import os
-from flask import render_template, redirect, url_for, flash, request, current_app
+from flask import render_template, redirect, url_for, flash, request, current_app, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.utils import secure_filename
 from urllib.parse import urlparse
@@ -9,6 +9,7 @@ from models import User, Category, Product, CartItem, Order, OrderItem, Wishlist
 from forms import (LoginForm, RegistrationForm, ProfileForm, ProductForm, 
                    CategoryForm, AddToCartForm, UpdateCartForm, CheckoutForm, SearchForm)
 from utils import save_image
+from chatbot import FAQChatbot
 
 @login_manager.user_loader
 def load_user(user_id):
@@ -355,6 +356,29 @@ def admin_orders():
         page=page, per_page=20, error_out=False
     )
     return render_template('admin/orders.html', orders=orders)
+
+# Chatbot routes
+chatbot = FAQChatbot()
+
+@app.route('/chatbot')
+def chatbot_page():
+    return render_template('chatbot.html', suggested_questions=chatbot.get_suggested_questions())
+
+@app.route('/api/chat', methods=['POST'])
+def chat_api():
+    data = request.get_json()
+    user_message = data.get('message', '').strip()
+    
+    if not user_message:
+        return jsonify({'error': 'Message is required'}), 400
+    
+    response = chatbot.get_response(user_message)
+    suggested_questions = chatbot.get_suggested_questions()
+    
+    return jsonify({
+        'response': response,
+        'suggested_questions': suggested_questions
+    })
 
 # Initialize some sample data
 def create_sample_data():
