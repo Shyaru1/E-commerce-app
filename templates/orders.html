@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - E-Commerce Store{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h2 class="mb-4">My Orders</h2>
+    
+    {% if orders.items %}
+        {% for order in orders.items %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <h5 class="mb-0">Order #{{ order.id }}</h5>
+                        <small class="text-muted">Placed on {{ order.created_at.strftime('%B %d, %Y') }}</small>
+                    </div>
+                    <div class="col-md-6 text-md-end">
+                        <span class="badge bg-{{ 'success' if order.payment_status == 'completed' else 'warning' }} me-2">
+                            {{ order.payment_status.title() }}
+                        </span>
+                        <span class="badge bg-{{ 'info' if order.order_status == 'processing' else 'primary' }}">
+                            {{ order.order_status.title() }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <h6>Items Ordered:</h6>
+                        {% for item in order.order_items %}
+                        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                            <div>
+                                <strong>{{ item.product.title }}</strong><br>
+                                <small class="text-muted">Quantity: {{ item.quantity }} × ${{ "%.2f"|format(item.price) }}</small>
+                            </div>
+                            <span>${{ "%.2f"|format(item.total_price) }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h6>Order Details</h6>
+                                <div class="d-flex justify-content-between">
+                                    <span>Total:</span>
+                                    <strong>${{ "%.2f"|format(order.total_price) }}</strong>
+                                </div>
+                                <hr class="my-2">
+                                <h6>Shipping Address</h6>
+                                <small>{{ order.address }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        
+        <!-- Pagination -->
+        {% if orders.pages > 1 %}
+        <nav aria-label="Orders pagination">
+            <ul class="pagination justify-content-center">
+                {% if orders.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('orders', page=orders.prev_num) }}">Previous</a>
+                    </li>
+                {% endif %}
+                
+                {% for page_num in orders.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num != orders.page %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('orders', page=page_num) }}">{{ page_num }}</a>
+                            </li>
+                        {% else %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if orders.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('orders', page=orders.next_num) }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-receipt fa-5x text-muted mb-3"></i>
+            <h3>No orders yet</h3>
+            <p class="text-muted">When you place orders, they will appear here.</p>
+            <a href="{{ url_for('products') }}" class="btn btn-primary">Start Shopping</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
